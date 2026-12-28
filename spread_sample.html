@@ -29,7 +29,7 @@
 
 <div class="ch"><i>3</i><span>リアルタイム スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div><div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>LIVE　各社の今のスプレッドを自動で読み取り中</div>
 <div class="s">
- <div class="sm info">1ロット売り買いしたときの実際のコスト（スプレッド＋往復の手数料）を、7社の一番安い口座で比べています。</div>
+ <div class="sm info">各社のリアル口座を30秒〜1分ごとに読み取り、1ロットでトレードした時の実質コスト（スプレッド＋往復手数料）を計算。</div>
  <div class="live"><span class="dot"></span><span id="sp-upd">今のスプレッド（更新中）</span></div>
  <div id="sp-list"></div><button id="sp-more" style="width:100%;height:42px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer">残り4社を見る ▼</button>
  <div class="sm mut" style="margin-top:8px">ドル円<span id="sp-fx">150</span>円で計算。時間帯や指標の前後で大きく変わります。</div>
@@ -43,7 +43,7 @@
  <div class="calc"><div><label>1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" value="0.5"></div><div><label>1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" value="60"></div></div>
  <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details></div>
 
-<div class="s sm mut" style="margin-top:20px;border-top:1px solid #c9d1db;padding-top:14px">測り方：各社のリアル口座を見るだけのログインでつなぎ、30秒〜1分ごとに読み取っています。手数料は公式の値。実際の約定とは少し違うことがあります。</div>
+
 <div class="gap"></div>
 
 <script>(function(){

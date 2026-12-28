@@ -23,29 +23,25 @@
 #sp td{padding:7px 2px;border-bottom:1px solid #eef1f5}#sp td.r,#sp th.r{text-align:right}
 #sp .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#sp .calc label{font-size:13px;font-weight:700}
 #sp .calc input{width:100%;height:44px;border:1px solid #7b8898;border-radius:10px;padding:0 10px;font-size:18px;font-weight:700}
-#sp .gap{height:28px}#sp a.op{font-size:12px;font-weight:700;color:#4a5869;text-decoration:underline;margin-left:4px;vertical-align:1px}
+#sp .gap{height:28px}#sp details{margin-top:12px;border:1px solid #7b8898;border-radius:10px;padding:0 14px;font-size:15px}#sp summary{min-height:46px;line-height:46px;font-weight:900;cursor:pointer}#sp a.op{font-size:12px;font-weight:700;color:#4a5869;text-decoration:underline;margin-left:4px;vertical-align:1px}
 </style>
 <div class="note">これは見本です。数字はすべて仮のもので、本物ではありません。</div>
 
 <div class="ch"><i>3</i><span>リアルタイム スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div><div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>LIVE　各社の今のスプレッドを自動で読み取り中</div>
 <div class="s">
- <div class="sm info"><b>何を比べているの？</b><br>ゴールド（XAUUSD）を<b>1ロット売り買いしたときに、実際にかかるコスト</b>を、7社の一番安い口座で比べています。<br>実質コスト ＝ スプレッド ＋ 取引手数料（往復）<br>各社の口座の値段を実際に読み取って、自動で並べかえています。</div>
+ <div class="sm info">ゴールドを1ロット売り買いしたときの実際のコスト（スプレッド＋往復の手数料）を、7社の一番安い口座で比べています。</div>
  <div class="live"><span class="dot"></span><span id="sp-upd">今のスプレッド（更新中）</span></div>
  <div id="sp-list"></div>
  <div class="sm mut" style="margin-top:8px">円は ドル円 <span id="sp-fx">150</span>円で計算。スプレッドは時間帯や指標の前後で大きく変わります。</div>
 </div>
 
-<div class="s"><div style="font-size:20px;font-weight:900;margin-top:10px">時間帯ごとの平均（今日）</div>
- <div class="sm mut">どの時間帯に、どこが安かったか。</div>
+<div class="s"><details><summary>時間帯ごとの平均（今日）を見る</summary><div style="padding-bottom:14px"><div class="sm mut">どの時間帯に、どこが安かったか。</div>
  <div class="tabs" id="sp-tabs"><button class="on" data-k="tokyo">東京</button><button data-k="london">ロンドン</button><button data-k="ny">NY</button><button data-k="event">指標前後</button></div>
- <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table>
-</div>
+ <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table></div></details>
 
-<div class="s"><div style="font-size:20px;font-weight:900;margin-top:10px">1か月のコストを計算</div>
- <div class="sm mut">自分の取引だと、月にいくらかかるか。各社の今日の平均で計算します。</div>
+<details><summary>1か月のコストを計算する</summary><div style="padding-bottom:14px"><div class="sm mut">自分の取引だと、月にいくらかかるか。各社の今日の平均で計算します。</div>
  <div class="calc"><div><label>1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" value="0.5"></div><div><label>1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" value="60"></div></div>
- <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table>
-</div>
+ <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details></div>
 
 <div class="s sm mut" style="margin-top:20px;border-top:1px solid #c9d1db;padding-top:14px">測り方：各社のリアル口座に、取引できない「見るだけ」のログインでつなぎ、30秒〜1分ごとにスプレッドを読み取っています。手数料は各社の公式の値です。実際の約定では、すべりなどで変わることがあります。</div>
 <div class="gap"></div>

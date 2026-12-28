@@ -100,8 +100,8 @@ el("sp-more").addEventListener("click",function(){MORE=!MORE;this.textContent=MO
 #cb .ch:after,#sp .ch:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#00c2e0,#7b5cff)}
 #cb .ch i,#sp .ch i{background:#0b1424!important;color:#00e5ff!important;border:1px solid #00e5ff;box-shadow:0 0 10px rgba(0,229,255,.55)}
 #cb .tfb button.on{background:#0b1424!important;border-color:#00c2e0!important;box-shadow:0 0 0 1px #00c2e0,0 0 12px rgba(0,194,224,.45)}
-#cb .top{position:relative;overflow:hidden;box-shadow:inset 0 3px 0 #00c2e0}
-#cb .top:before{content:"AI ANALYSIS ENGINE  //  ONLINE";display:block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;letter-spacing:.12em;color:#14202e;opacity:.75;margin-bottom:8px}
+#cb .top:not(.row){position:relative;overflow:hidden;box-shadow:inset 0 3px 0 #00c2e0}
+#cb .top:not(.row):before{content:"AI ANALYSIS ENGINE  //  ONLINE";display:block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;letter-spacing:.12em;color:#14202e;opacity:.75;margin-bottom:8px}
 #cb .sch div.on{background:#0b1424!important;box-shadow:0 0 0 1px #00c2e0,0 0 12px rgba(0,194,224,.45)}
 #cb .clock{border:1px solid rgba(20,32,46,.15)}
 #cb details,#sp details{border-color:#c7d2e0!important;box-shadow:inset 3px 0 0 #00c2e0}

@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>スプレッド比較（見本）</title><body style="margin:0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap">
+<div id="sp"><style>
+#sp{max-width:430px;margin:0 auto;background:#fff;color:#14202e;font-family:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP','Yu Gothic',Meiryo,sans-serif;font-size:16px;line-height:1.65;font-weight:500;text-align:left}
+#sp *{box-sizing:border-box;min-width:0;font-family:inherit}#sp b{font-weight:900}
+#sp .ch{background:#14202e;color:#fff;padding:14px 20px;font-size:20px;line-height:1.3;font-weight:900;display:flex;align-items:center;gap:10px}
+#sp .ch i{font-style:normal;display:inline-block;background:#ffd83d;color:#14202e;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:17px}
+#sp .s{padding:18px 16px 0}#sp .sm{font-size:14px;line-height:1.6}#sp .mut{color:#4a5869}
+#sp .note{padding:10px 16px;background:#c2410c;color:#fff;font-size:14px;font-weight:900}
+#sp .info{background:#fff4c2;border-radius:10px;padding:10px 12px}
+#sp .live{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#4a5869;margin-top:10px}
+#sp .dot{width:9px;height:9px;border-radius:50%;background:#1aa35a;animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.25}}
+#sp .row{display:grid;grid-template-columns:28px minmax(0,1fr) 96px;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid #e3e7ed}
+#sp .rk{font-size:20px;font-weight:900;text-align:center}
+#sp .nm b{font-size:16px;display:block;line-height:1.3}#sp .nm span{font-size:12px;color:#4a5869}
+#sp .cost{text-align:right}#sp .cost b{font-size:20px;display:block;line-height:1.2}#sp .cost span{font-size:12px;color:#4a5869}
+#sp .bar{grid-column:2/4;height:8px;background:#eef1f5;border-radius:4px;overflow:hidden}#sp .bar div{height:100%;border-radius:4px;transition:width .6s}
+#sp .row.top{background:#fffbe6;margin:0 -16px;padding:12px 16px}
+#sp .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+#sp .tabs button{height:36px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:13px;font-weight:900;cursor:pointer}
+#sp .tabs button.on{background:#14202e;color:#fff;border-color:#14202e}
+#sp table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}#sp th{font-size:12px;color:#4a5869;text-align:left;font-weight:700;padding:4px 2px;border-bottom:1px solid #c9d1db}
+#sp td{padding:7px 2px;border-bottom:1px solid #eef1f5}#sp td.r,#sp th.r{text-align:right}
+#sp .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#sp .calc label{font-size:13px;font-weight:700}
+#sp .calc input{width:100%;height:44px;border:1px solid #7b8898;border-radius:10px;padding:0 10px;font-size:18px;font-weight:700}
+#sp .gap{height:28px}
+</style>
+<div class="note">これは見本です。数字はすべて仮のもので、本物ではありません。</div>
+
+<div class="ch"><i>6</i>ゴールドの取引コスト比較</div>
+<div class="s">
+ <div class="sm info"><b>何を比べているの？</b><br>ゴールド（XAUUSD）を<b>1ロット売り買いしたときに、実際にかかるコスト</b>を、7社の一番安い口座で比べています。<br>実質コスト ＝ スプレッド ＋ 取引手数料（往復）<br>各社の口座の値段を実際に読み取って、自動で並べかえています。</div>
+ <div class="live"><span class="dot"></span><span id="sp-upd">今のスプレッド（更新中）</span></div>
+ <div id="sp-list"></div>
+ <div class="sm mut" style="margin-top:8px">円は ドル円 <span id="sp-fx">150</span>円で計算。スプレッドは時間帯や指標の前後で大きく変わります。</div>
+</div>
+
+<div class="s"><div style="font-size:20px;font-weight:900;margin-top:10px">時間帯ごとの平均（今日）</div>
+ <div class="sm mut">どの時間帯に、どこが安かったか。</div>
+ <div class="tabs" id="sp-tabs"><button class="on" data-k="tokyo">東京</button><button data-k="london">ロンドン</button><button data-k="ny">NY</button><button data-k="event">指標前後</button></div>
+ <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table>
+</div>
+
+<div class="s"><div style="font-size:20px;font-weight:900;margin-top:10px">1か月のコストを計算</div>
+ <div class="sm mut">自分の取引だと、月にいくらかかるか。各社の今日の平均で計算します。</div>
+ <div class="calc"><div><label>1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" value="0.5"></div><div><label>1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" value="60"></div></div>
+ <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table>
+</div>
+
+<div class="s sm mut" style="margin-top:20px;border-top:1px solid #c9d1db;padding-top:14px">測り方：各社のリアル口座に、取引できない「見るだけ」のログインでつなぎ、30秒〜1分ごとにスプレッドを読み取っています。手数料は各社の公式の値です。実際の約定では、すべりなどで変わることがあります。</div>
+<div class="gap"></div>
+
+<script>(function(){
+var B=[
+ {n:"Exness",a:"ロースプレッド口座",sp:0.09,cm:7},
+ {n:"TitanFX",a:"ブレード口座",sp:0.10,cm:7},
+ {n:"Vantage",a:"RAW ECN口座",sp:0.11,cm:6},
+ {n:"XS",a:"エリート口座",sp:0.12,cm:6},
+ {n:"FXGT",a:"ECN口座",sp:0.15,cm:5},
+ {n:"HFM",a:"ゼロ口座",sp:0.13,cm:8},
+ {n:"XM",a:"KIWAMI極口座",sp:0.23,cm:0}];
+var FX=150,AVG={};
+function el(i){return document.getElementById(i);}
+function cost(b,sp){return (sp==null?b.sp:sp)*100+b.cm;}
+function yen(d){return Math.round(d*FX).toLocaleString();}
+function band(k){var f={tokyo:1.25,london:0.9,ny:1.0,event:2.6}[k];var r=B.map(function(b,i){var j=[1,1.1,0.95,1.05,1.2,1,0.9][i];return{b:b,c:cost(b,b.sp*f*j)};}).sort(function(x,y){return x.c-y.c;});
+ el("sp-band").innerHTML=r.map(function(x,i){return"<tr><td><b>"+(i+1)+"</b></td><td>"+x.b.n+" <span class='mut' style='font-size:12px'>"+x.b.a+"</span></td><td class='r'><b>$"+x.c.toFixed(1)+"</b><br><span class='mut' style='font-size:12px'>"+yen(x.c)+"円</span></td></tr>";}).join("");}
+function month(){var l=+el("sp-lot").value,n=+el("sp-n").value;var r=B.map(function(b){return{b:b,c:cost(b)*l*n};}).sort(function(x,y){return x.c-y.c;});
+ if(!(l>0&&n>0)){el("sp-month").innerHTML="<tr><td colspan=2>数字を入れてください</td></tr>";return;}
+ var lo=r[0].c;el("sp-month").innerHTML=r.map(function(x,i){return"<tr><td>"+x.b.n+" <span class='mut' style='font-size:12px'>"+x.b.a+"</span></td><td class='r'><b>"+yen(x.c)+"円</b>"+(i?"<br><span style='font-size:12px;color:#c2410c'>一番安い所より +"+yen(x.c-lo)+"円</span>":"<br><span style='font-size:12px;color:#1c62d6'>一番安い</span>")+"</td></tr>";}).join("");}
+function live(){var r=B.map(function(b){var sp=Math.max(0.05,b.sp*(0.85+Math.random()*0.3));return{b:b,sp:sp,c:cost(b,sp)};}).sort(function(x,y){return x.c-y.c;});
+ var mx=r[r.length-1].c;
+ el("sp-list").innerHTML=r.map(function(x,i){var col=i==0?"#1c62d6":i<3?"#5b9bff":"#9aa6b5";return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm"><b>'+x.b.n+(i==0?' <span style="font-size:12px;background:#1c62d6;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px">今いちばん安い</span>':'')+'</b><span>'+x.b.a+'<br>スプレッド $'+x.sp.toFixed(2)+'＋手数料 $'+x.b.cm+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'円</span></div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
+ var t=new Date();el("sp-upd").textContent="今のスプレッド（"+t.getHours()+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+" 更新・1ロット往復）";}
+Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(el("sp-tabs").children,function(o){o.className="";});b.className="on";band(b.getAttribute("data-k"));});});
+["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",month);});
+live();band("tokyo");month();setInterval(live,5000);
+})();</script></div></body></html>

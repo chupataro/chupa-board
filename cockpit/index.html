@@ -28,7 +28,7 @@
 #sp .btn{width:100%;height:44px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer}
 #sp button:focus-visible,#sp input:focus-visible,#sp summary:focus-visible{outline:3px solid #1c62d6;outline-offset:2px}
 #sp .tabs button{height:44px}#sp .warn{background:#fde8df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
-@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
+#sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
 </style>
 <div class="ch"><i>3</i><span>ゴールド スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div>
 <div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>10分ごとに自動更新・実際の口座で計測</div>
@@ -36,9 +36,9 @@
  <div class="sm info">主要5社のリアル口座を1分ごとに読み取り、1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
  <div class="sm mut" style="margin-top:8px"><span class="ad">広告</span>「口座開設」は紹介リンクです。順位は計測した実質コストだけで決めています。</div>
  <div class="live"><span id="sp-upd">読み込み中…</span></div>
- <div id="sp-warn"></div><div id="sp-list"></div><button id="sp-more" class="btn" hidden></button>
+ <div id="sp-warn"></div><div id="sp-list"></div><button id="sp-more" class="btn" hidden></button><div id="sp-sum"></div>
 </div>
-<div class="s"><details><summary>時間帯ごとの平均を見る</summary><div style="padding-bottom:14px"><div class="sm mut">直近24時間で、どの時間帯に、どこが安かったか。</div>
+<div class="s"><details style="display:none"><summary>時間帯ごとの平均を見る</summary><div style="padding-bottom:14px"><div class="sm mut">直近24時間で、どの時間帯に、どこが安かったか。</div>
  <div class="tabs" id="sp-tabs"><button class="on" data-k="tokyo">東京</button><button data-k="london">ロンドン</button><button data-k="ny">NY</button><button data-k="event">指標前後</button></div>
  <div class="sm mut" id="sp-bt" style="margin-top:8px"></div>
  <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table></div></details>
@@ -59,6 +59,8 @@ function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(func
  var mx=r.length?r[r.length-1].c:1;
  el("sp-list").innerHTML=r.map(function(x,i){if(i>=3&&!MORE)return"";var col=i==0?"#22e5ff":i<3?"#5b9bff":"#9aa6b5";
   return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz).toFixed(1)+'＋手数料 '+(x.b.cm?'$'+x.b.cm:'なし')+(x.b.max24!=null?'<br>24時間で最大 $'+cost(x.b,x.b.max24).toFixed(0):'')+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
+ if(r.length>1){var ref=null;r.forEach(function(x){if(x.b.id=="XM")ref=x;});if(!ref||ref===r[0])ref=r[r.length-1];var d=ref.c-r[0].c;var n1=el("sp-list").querySelector(".row.top .nm");if(n1&&d>0)n1.insertAdjacentHTML("beforeend",'<span class="dif">'+ref.b.name+"より1ロット約"+(D.usdjpy?yen(d):"$"+d.toFixed(1))+"安い</span>");}
+ sum();
  var m=el("sp-more");m.hidden=true;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";
  var t=new Date(D.updated_at),age=(Date.now()-t)/60000,w="";
  el("sp-upd").textContent=(+D.updated_at.slice(5,7))+"/"+(+D.updated_at.slice(8,10))+" "+D.updated_at.slice(11,16)+" 更新・直近10分の平均・1ロット往復";
@@ -72,10 +74,11 @@ function month(){var l=+el("sp-lot").value,n=+el("sp-n").value,r=rank(function(b
  if(!(l>0&&n>0))h="<tr><td colspan=2>数字を入れてください</td></tr>";else if(!r.length||!D.usdjpy)h="<tr><td colspan=2>記録がたまるまでお待ちください</td></tr>";
  else{var lo=r[0].c*l*n;h=r.map(function(x,i){var c=x.c*l*n;return"<tr><td>"+nm(x.b)+"</td><td class='r'><b>"+yen(c)+"</b><br>"+(i?"<span style='font-size:12px;color:#c2410c'>一番安い所より +"+yen(c-lo)+"</span>":"<span style='font-size:12px;color:#1c62d6'>一番安い</span>")+"</td></tr>";}).join("");}
  el("sp-month").innerHTML=h;}
+function sum(){var l=+el("sp-lot").value,n=+el("sp-n").value,useAvg=D.brokers.some(function(b){return b.avg24!=null;}),r=rank(function(b){return useAvg?b.avg24:b.now;}),h="";if(r.length>1&&l>0&&n>0){var d=(r[r.length-1].c-r[0].c)*l*n;h='<div class="sum">'+l+"ロット×月"+n+"回の取引なら、"+r[0].b.name+"と"+r[r.length-1].b.name+"で<br>1か月に <b>約"+(D.usdjpy?yen(d):"$"+d.toFixed(0))+"</b> の差"+'<div class="mut" style="font-size:12px;margin-top:2px">'+(useAvg?"直近24時間の平均で計算。":"今のスプレッドで計算。")+"ロット数と回数は下の「1か月のコストを計算する」で変えられます。</div></div>";}el("sp-sum").innerHTML=h;}
 function draw(){list();band();month();}
 function get(){fetch(URL_+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){D=j;draw();}).catch(function(){if(!D)el("sp-upd").textContent="データを読み込めませんでした。少し後で開き直してください。";});}
 Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(el("sp-tabs").children,function(o){o.className="";});b.className="on";K=b.getAttribute("data-k");if(D)band();});});
-["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",function(){if(D)month();});});
+["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",function(){if(D){month();sum();}});});
 el("sp-more").addEventListener("click",function(){MORE=!MORE;list();});
 /*INIT*/get();setInterval(get,120000);
 })();</script></div><div class="ch"><i>4</i><span>ヘッドライン速報<br><span style="font-size:15px;color:#ffd83d" class="sub">ゴールドに効くニュースをAIが拾って要約</span></span></div>
@@ -153,10 +156,18 @@ el("sp-more").addEventListener("click",function(){MORE=!MORE;list();});
 #sp .btn{background:rgba(255,255,255,.03)!important;color:#bcd3ea!important;border-color:rgba(0,229,255,.28)!important}
 #sp .badge{background:#00e5ff!important;color:#001018!important}
 #sp .nm span.badge{color:#001018!important}
+#sp .sum{background:rgba(0,229,255,.07)!important;border-color:rgba(0,229,255,.3)!important;color:#d5e4f5}
+#sp .sum b{color:#7cf3ff}
+#sp .nm span.dif{color:#ff8fa8!important}
+#sp .row:not(.top) .cost a.go{background:transparent!important;color:#8aa0bd!important;border-color:rgba(138,160,189,.35)!important}
+#sp .row.top .cost a.go{background:#00e5ff!important;color:#001018!important;border-color:#00e5ff!important;box-shadow:0 0 12px rgba(0,229,255,.5)}
 
 #sp .cost a.go{border-color:rgba(192,132,252,.6)!important;color:#e9d5ff!important;background:rgba(168,85,247,.12)!important}
 #sp .badge{background:linear-gradient(90deg,#22e5ff,#a855f7)!important;color:#fff!important}
 #sp .nm span.badge{color:#fff!important}
+#sp .row.top .cost a.go{background:linear-gradient(135deg,#22e5ff,#a855f7)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 0 14px rgba(168,85,247,.5)}
+#sp .sum{border-radius:14px!important;border-color:rgba(192,132,252,.35)!important;background:rgba(168,85,247,.1)!important}
+#sp .sum b{background:linear-gradient(90deg,#39ff9c,#22e5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #sp .btn{border-radius:12px}
 #cb{background:#050816!important;background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 68% 8%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 44%,rgba(180,220,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 33% 62%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1px 1px at 91% 81%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(60% 30% at 15% 5%,rgba(124,58,237,.35),transparent 70%),radial-gradient(50% 25% at 95% 25%,rgba(0,200,255,.22),transparent 70%),radial-gradient(60% 25% at 10% 55%,rgba(255,62,165,.14),transparent 70%),radial-gradient(60% 30% at 90% 85%,rgba(124,58,237,.25),transparent 70%)!important;background-size:240px 240px,300px 300px,260px 260px,220px 220px,280px 280px,100% 100%,100% 100%,100% 100%,100% 100%!important}
 #cb .ch,#sp .ch{background:linear-gradient(90deg,rgba(124,58,237,.18),rgba(0,200,255,.08) 60%,transparent)!important;border:0!important;border-bottom:1px solid rgba(168,85,247,.45)!important;box-shadow:0 1px 14px rgba(168,85,247,.25)}

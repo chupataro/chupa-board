@@ -22,53 +22,62 @@
 #sp .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#sp .calc label{font-size:13px;font-weight:700}
 #sp .calc input{width:100%;height:44px;border:1px solid #7b8898;border-radius:10px;padding:0 10px;font-size:18px;font-weight:700}
 #sp .gap{height:28px}#sp details{margin-top:12px;border:1px solid #7b8898;border-radius:10px;padding:0 14px;font-size:15px}#sp summary{min-height:46px;line-height:46px;font-weight:900;cursor:pointer}#sp a.op{font-size:12px;font-weight:700;color:#4a5869;text-decoration:underline;margin-left:4px;vertical-align:1px}
+
+#sp .nm .badge{color:#fff}#sp .badge{display:inline-block;white-space:nowrap;font-size:12px!important;font-weight:900;background:#1c62d6;color:#fff!important;border-radius:6px;padding:0 6px;margin-bottom:2px}
+#sp .cost a.go{display:block;margin-top:6px;height:36px;line-height:34px;text-align:center;border:1px solid #1c62d6;border-radius:8px;color:#1c62d6;background:#fff;font-size:13px;font-weight:900;text-decoration:none}#sp .ad{display:inline-block;border:1px solid #4a5869;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700;margin-right:6px}
+#sp .btn{width:100%;height:44px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer}
+#sp button:focus-visible,#sp input:focus-visible,#sp summary:focus-visible{outline:3px solid #1c62d6;outline-offset:2px}
+#sp .tabs button{height:44px}#sp .warn{background:#fde8df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
 </style>
-
-
-<div class="ch" style="margin-top:40px"><i>3</i><span>リアルタイム スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div><div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>LIVE　各社の今のスプレッドを自動で読み取り中</div>
+<div class="ch"><i>3</i><span>ゴールド スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div>
+<div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>10分ごとに自動更新・実際の口座で計測</div>
 <div class="s">
- <div class="sm" style="background:#c2410c;color:#fff;border-radius:8px;padding:6px 10px;margin-bottom:10px;font-weight:900">この欄の数字は見本（仮）です</div><div class="sm info">各社のリアル口座を30秒〜1分ごとに読み取り、1ロットでトレードした時の実質コスト（スプレッド＋往復手数料）を計算。（ドル円150円で計算）</div>
- <div class="live"><span class="dot"></span><span id="sp-upd">今のスプレッド（更新中）</span></div>
- <div id="sp-list"></div><button id="sp-more" style="width:100%;height:42px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer">残り4社を見る ▼</button>
- 
+ <div class="sm info">主要5社のリアル口座を1分ごとに読み取り、1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
+ <div class="sm mut" style="margin-top:8px"><span class="ad">広告</span>「口座開設」は紹介リンクです。順位は計測した実質コストだけで決めています。</div>
+ <div class="live"><span id="sp-upd">読み込み中…</span></div>
+ <div id="sp-warn"></div><div id="sp-list"></div><button id="sp-more" class="btn" hidden></button>
 </div>
-
-<div class="s"><details><summary>時間帯ごとの平均（今日）を見る</summary><div style="padding-bottom:14px"><div class="sm mut">どの時間帯に、どこが安かったか。</div>
+<div class="s"><details><summary>時間帯ごとの平均を見る</summary><div style="padding-bottom:14px"><div class="sm mut">直近24時間で、どの時間帯に、どこが安かったか。</div>
  <div class="tabs" id="sp-tabs"><button class="on" data-k="tokyo">東京</button><button data-k="london">ロンドン</button><button data-k="ny">NY</button><button data-k="event">指標前後</button></div>
+ <div class="sm mut" id="sp-bt" style="margin-top:8px"></div>
  <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table></div></details>
-
-<details><summary>1か月のコストを計算する</summary><div style="padding-bottom:14px"><div class="sm mut">自分の取引だと、月にいくらかかるか。各社の今日の平均で計算します。</div>
- <div class="calc"><div><label>1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" value="0.5"></div><div><label>1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" value="60"></div></div>
- <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details></div>
-
-
-
-
+<details><summary>1か月のコストを計算する</summary><div style="padding-bottom:14px"><div class="sm mut">自分の取引だと、月にいくらかかるか。直近24時間の平均で計算します。</div>
+ <div class="calc"><div><label for="sp-lot">1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" min="0" step="0.01" value="0.5"></div><div><label for="sp-n">1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" min="0" value="60"></div></div>
+ <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details>
+<details><summary>計測のしかた</summary><div class="sm" style="padding-bottom:14px">1ロット＝100オンス。スプレッドは直近10分の平均、手数料は各社の公表値です。スワップと約定のずれは含みません。値は計測した口座のもので、実際の取引では変わることがあります。</div></details></div>
+<div class="gap"></div>
 <script>(function(){
-var B=[
- {n:"Exness",a:"ロースプレッド口座",sp:0.09,cm:7,url:"#"},
- {n:"TitanFX",a:"ブレード口座",sp:0.10,cm:7,url:"#"},
- {n:"Vantage",a:"RAW ECN口座",sp:0.11,cm:6,url:"#"},
- {n:"XS",a:"エリート口座",sp:0.12,cm:6,url:"#"},
- {n:"FXGT",a:"ECN口座",sp:0.15,cm:5,url:"#"},
- {n:"HFM",a:"ゼロ口座",sp:0.13,cm:8,url:"#"},
- {n:"XM",a:"KIWAMI極口座",sp:0.23,cm:0,url:"#"}];
-var FX=150,AVG={},MORE=false,LAST=null;
+var LINK={XM:"https://clicks.affstrack.com/c?c=344179&amp;l=ja&amp;p=1",Exness:"https://one.toexness.com/a/z03ogoph5v",HFM:"https://www.hfm.com/sv/jp/?refid=30491656",XS:"https://my.xs.com/ja/links/go/4755",Vantage:"https://www.vantagetradings.com/open-live-account/?affid=NzE0MTEwNg=="};
+var D=null,MORE=false,K="tokyo",URL_="https://chupataro.github.io/chupa-board/spread.json";
 function el(i){return document.getElementById(i);}
-function cost(b,sp){return (sp==null?b.sp:sp)*100+b.cm;}
-function yen(d){return Math.round(d*FX).toLocaleString();}
-function band(k){var f={tokyo:1.25,london:0.9,ny:1.0,event:2.6}[k];var r=B.map(function(b,i){var j=[1,1.1,0.95,1.05,1.2,1,0.9][i];return{b:b,c:cost(b,b.sp*f*j)};}).sort(function(x,y){return x.c-y.c;});
- el("sp-band").innerHTML=r.map(function(x,i){return"<tr><td><b>"+(i+1)+"</b></td><td>"+x.b.n+" <span class='mut' style='font-size:12px'>"+x.b.a+"</span></td><td class='r'><b>$"+x.c.toFixed(1)+"</b><br><span class='mut' style='font-size:12px'>"+yen(x.c)+"円</span></td></tr>";}).join("");}
-function month(){var l=+el("sp-lot").value,n=+el("sp-n").value;var r=B.map(function(b){return{b:b,c:cost(b)*l*n};}).sort(function(x,y){return x.c-y.c;});
- if(!(l>0&&n>0)){el("sp-month").innerHTML="<tr><td colspan=2>数字を入れてください</td></tr>";return;}
- var lo=r[0].c;el("sp-month").innerHTML=r.map(function(x,i){return"<tr><td>"+x.b.n+" <span class='mut' style='font-size:12px'>"+x.b.a+"</span></td><td class='r'><b>"+yen(x.c)+"円</b>"+(i?"<br><span style='font-size:12px;color:#c2410c'>一番安い所より +"+yen(x.c-lo)+"円</span>":"<br><span style='font-size:12px;color:#1c62d6'>一番安い</span>")+"</td></tr>";}).join("");}
-function live(){var r=B.map(function(b){var sp=Math.max(0.05,b.sp*(0.85+Math.random()*0.3));return{b:b,sp:sp,c:cost(b,sp)};}).sort(function(x,y){return x.c-y.c;});
- var mx=r[r.length-1].c;
- el("sp-list").innerHTML=r.map(function(x,i){if(i>=3&&!MORE)return"";var col=i==0?"#1c62d6":i<3?"#5b9bff":"#9aa6b5";return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span style="display:inline-block;white-space:nowrap;font-size:11px;font-weight:900;background:#1c62d6;color:#fff;border-radius:6px;padding:0 6px;margin-bottom:2px">今いちばん安い</span>':'')+'<b>'+x.b.n+(x.b.url?' <a class="op" href="'+x.b.url+'" target="_blank" rel="noopener nofollow sponsored">口座開設 ›</a>':'')+'</b><span>'+x.b.a+'<br>スプレッド $'+x.sp.toFixed(2)+'＋手数料 $'+x.b.cm+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'円</span></div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
- var t=new Date();el("sp-upd").textContent="今のスプレッド（"+t.getHours()+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+" 更新・1ロット往復）";}
-Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(el("sp-tabs").children,function(o){o.className="";});b.className="on";band(b.getAttribute("data-k"));});});
-["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",month);});
-el("sp-more").addEventListener("click",function(){MORE=!MORE;this.textContent=MORE?"上位3社だけにする ▲":"残り4社を見る ▼";live();});live();band("tokyo");month();setInterval(live,5000);
+function cost(b,sp){return sp*D.lot_oz+b.cm;}
+function yen(d){return D.usdjpy?Math.round(d*D.usdjpy).toLocaleString()+"円":"—";}
+function rank(get){return D.brokers.filter(function(b){return get(b)!=null;}).map(function(b){return{b:b,sp:get(b),c:cost(b,get(b))};}).sort(function(x,y){return x.c-y.c;});}
+function nm(b){return b.name+" <span class='mut' style='font-size:12px'>"+b.acct+"</span>";}
+function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(function(b){return b.now==null;});
+ var mx=r.length?r[r.length-1].c:1;
+ el("sp-list").innerHTML=r.map(function(x,i){if(i>=3&&!MORE)return"";var col=i==0?"#1c62d6":i<3?"#5b9bff":"#9aa6b5";
+  return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz).toFixed(1)+'＋手数料 '+(x.b.cm?'$'+x.b.cm:'なし')+(x.b.max24!=null?'<br>24時間で最大 $'+cost(x.b,x.b.max24).toFixed(0):'')+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
+ var m=el("sp-more");m.hidden=r.length<=3;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";
+ var t=new Date(D.updated_at),age=(Date.now()-t)/60000,w="";
+ el("sp-upd").textContent=(+D.updated_at.slice(5,7))+"/"+(+D.updated_at.slice(8,10))+" "+D.updated_at.slice(11,16)+" 更新・直近10分の平均・1ロット往復";
+ if(!r.length)w="今は市場が閉まっているか、計測が止まっています。時間帯ごとの平均は下で見られます。";
+ else{if(age>40)w="更新が"+Math.round(age)+"分止まっています。数字は最後に計測した時のものです。";if(off.length)w+=(w?"<br>":"")+"計測できていない業者："+off.map(function(b){return b.name;}).join("、");}
+ el("sp-warn").innerHTML=w?'<div class="warn">'+w+"</div>":"";
+ el("sp-fx").textContent=D.usdjpy?"（1ドル"+D.usdjpy.toFixed(2)+"円で計算）":"";}
+function band(){var r=rank(function(b){return b.band[K];});el("sp-bt").textContent=(K=="event"?"米国の指標発表の前後15分・":"")+"日本時間 "+D.bands[K];
+ el("sp-band").innerHTML=r.length?r.map(function(x,i){return"<tr><td><b>"+(i+1)+"</b></td><td>"+nm(x.b)+"</td><td class='r'><b>$"+x.c.toFixed(1)+"</b><br><span class='mut' style='font-size:12px'>"+yen(x.c)+"</span></td></tr>";}).join(""):"<tr><td colspan=3>この時間帯の記録はまだありません</td></tr>";}
+function month(){var l=+el("sp-lot").value,n=+el("sp-n").value,r=rank(function(b){return b.avg24;}),h;
+ if(!(l>0&&n>0))h="<tr><td colspan=2>数字を入れてください</td></tr>";else if(!r.length||!D.usdjpy)h="<tr><td colspan=2>記録がたまるまでお待ちください</td></tr>";
+ else{var lo=r[0].c*l*n;h=r.map(function(x,i){var c=x.c*l*n;return"<tr><td>"+nm(x.b)+"</td><td class='r'><b>"+yen(c)+"</b><br>"+(i?"<span style='font-size:12px;color:#c2410c'>一番安い所より +"+yen(c-lo)+"</span>":"<span style='font-size:12px;color:#1c62d6'>一番安い</span>")+"</td></tr>";}).join("");}
+ el("sp-month").innerHTML=h;}
+function draw(){list();band();month();}
+function get(){fetch(URL_+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){D=j;draw();}).catch(function(){if(!D)el("sp-upd").textContent="データを読み込めませんでした。少し後で開き直してください。";});}
+Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(el("sp-tabs").children,function(o){o.className="";});b.className="on";K=b.getAttribute("data-k");if(D)band();});});
+["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",function(){if(D)month();});});
+el("sp-more").addEventListener("click",function(){MORE=!MORE;list();});
+/*INIT*/get();setInterval(get,120000);
 })();</script></div><div class="ch"><i>4</i><span>ヘッドライン速報<br><span style="font-size:15px;color:#ffd83d" class="sub">ゴールドに効くニュースをAIが拾って要約</span></span></div>
 <div class="hlbar"><span class="hdot"></span>LIVE　Xの投稿を自動でチェック中</div>
 <div class="s">
@@ -111,4 +120,6 @@ el("sp-more").addEventListener("click",function(){MORE=!MORE;this.textContent=MO
 #sp .dot{box-shadow:0 0 8px #1aa35a}
 #cb .hlt .tm{color:#0089a8}
 #cb .hl:first-of-type{box-shadow:inset 3px 0 0 #00c2e0;padding-left:10px;margin-left:-10px}
+
+#sp .cost a.go{box-shadow:0 0 0 1px rgba(0,194,224,.35)}
 </style></div></body></html>

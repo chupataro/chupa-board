@@ -28,9 +28,9 @@
 #sp .btn{width:100%;height:44px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer}
 #sp button:focus-visible,#sp input:focus-visible,#sp summary:focus-visible{outline:3px solid #1c62d6;outline-offset:2px}
 #sp .tabs button{height:44px}#sp .warn{background:#fde8df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
-#sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
+#sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}#sp .ch .hot{display:inline-block;font-size:26px;line-height:1.25;color:#14202e;background:#ffd83d;border-radius:6px;padding:0 8px;margin:2px 0 4px}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
 </style>
-<div class="ch"><i>3</i><span>ゴールド スプレッド比較<br><span style="font-size:15px;color:#ffd83d">いま一番安いゴールドの口座はどこ？</span></span></div>
+<div class="ch"><i>3</i><span>実測！ゴールドの<br><b class="hot">本当の取引コスト</b><br><span style="font-size:15px;color:#ffd83d">各社のリアル口座で10分ごとに計測</span></span></div>
 <div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>10分ごとに自動更新・実際の口座で計測</div>
 <div class="s">
  <div class="sm info">業者ごとにリアル口座を1分ごとに読み取り、1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
@@ -156,6 +156,7 @@ el("sp-more").addEventListener("click",function(){MORE=!MORE;list();});
 #sp .btn{background:rgba(255,255,255,.03)!important;color:#bcd3ea!important;border-color:rgba(0,229,255,.28)!important}
 #sp .badge{background:#00e5ff!important;color:#001018!important}
 #sp .nm span.badge{color:#001018!important}
+#sp .ch .hot{background:linear-gradient(90deg,#ffe27a,#ffc21a)!important;color:#1a1200!important;box-shadow:0 0 16px rgba(255,200,40,.55)}
 #sp .sum{background:rgba(0,229,255,.07)!important;border-color:rgba(0,229,255,.3)!important;color:#d5e4f5}
 #sp .sum b{color:#7cf3ff}
 #sp .nm span.dif{color:#ff8fa8!important}

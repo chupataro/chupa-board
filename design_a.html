@@ -35,7 +35,7 @@
 <div class="s">
  <div class="sm info">主要5社のリアル口座を1分ごとに読み取り、1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
  <div class="sm mut" style="margin-top:8px"><span class="ad">広告</span>「口座開設」は紹介リンクです。順位は計測した実質コストだけで決めています。</div>
- <div class="live"><span id="sp-upd">読み込み中…</span></div>
+ <div class="sm mut" style="margin-top:6px">早朝や市場が開いた直後、指標発表のときは、一時的にコストが大きく広がることがあります</div><div class="live"><span id="sp-upd">読み込み中…</span></div>
  <div id="sp-warn"></div><div id="sp-list"></div><button id="sp-more" class="btn" hidden></button><div id="sp-sum"></div>
 </div>
 <div class="s"><details style="display:none"><summary>時間帯ごとの平均を見る</summary><div style="padding-bottom:14px"><div class="sm mut">直近24時間で、どの時間帯に、どこが安かったか。</div>
@@ -58,7 +58,7 @@ function nm(b){return b.name+" <span class='mut' style='font-size:12px'>"+b.acct
 function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(function(b){return b.now==null;});
  var mx=r.length?r[r.length-1].c:1;
  el("sp-list").innerHTML=r.map(function(x,i){if(i>=3&&!MORE)return"";var col=i==0?"#22d3ee":i<3?"#5b9bff":"#9aa6b5";
-  return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz).toFixed(1)+'＋手数料 '+(x.b.cm?'$'+x.b.cm:'なし')+(x.b.max24!=null?'<br>24時間で最大 $'+cost(x.b,x.b.max24).toFixed(0):'')+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
+  return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz).toFixed(1)+'＋手数料 '+(x.b.cm?'$'+x.b.cm:'なし')+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
  if(r.length>1){var ref=null;r.forEach(function(x){if(x.b.id=="XM")ref=x;});if(!ref||ref===r[0])ref=r[r.length-1];var d=ref.c-r[0].c;var n1=el("sp-list").querySelector(".row.top .nm");if(n1&&d>0)n1.insertAdjacentHTML("beforeend",'<span class="dif">'+ref.b.name+"より1ロット約"+(D.usdjpy?yen(d):"$"+d.toFixed(1))+"安い</span>");}
  sum();
  var m=el("sp-more");m.hidden=true;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";

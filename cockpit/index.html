@@ -81,12 +81,12 @@ Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListen
 ["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",function(){if(D){month();sum();}});});
 el("sp-more").addEventListener("click",function(){MORE=!MORE;list();});
 /*INIT*/get();setInterval(get,120000);
-})();</script></div><div class="ch"><i>4</i><span>ヘッドライン速報<br><span style="font-size:15px;color:#ffd83d" class="sub">ゴールドに効くニュースをAIが拾って一言メモ</span></span></div>
+})();</script></div><div class="ch"><i>4</i><span>ヘッドライン速報<br><span style="font-size:15px;color:#ffd83d" class="sub">ゴールドに効くニュースをAIが厳選</span></span></div>
 <div class="hlbar" id="hl-bar"><span class="hdot" id="hl-dot"></span><span id="hl-state">1分ごとにチェック中</span></div>
 <div class="s">
 <div id="hl-list"><div class="sm mut">読み込み中…</div></div>
 <button class="hlm" id="hl-more" hidden>もっと見る ▼</button>
-<div class="sm hln">ゴールドに関係するXの投稿をAIが選び、日本語の一言メモを添えています。メモは投稿の翻訳ではありません。上がる・下がるの判断はつけません。</div>
+<div class="sm hln">ゴールドに関係するXの投稿をAIが選んでいます。上がる・下がるの判断はつけません。</div>
 </div>
 <script>(function(){
 var URL_H="https://raw.githubusercontent.com/chupataro/chupa-board/data/headlines.json",MAXH=6,SHOW=3,OPEN=false,H=null,DONE={},DARK=true;

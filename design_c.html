@@ -28,10 +28,10 @@
 #sp .btn{width:100%;height:44px;margin-top:10px;border:1px solid #7b8898;border-radius:10px;background:#fff;color:#14202e;font-size:15px;font-weight:900;cursor:pointer}
 #sp button:focus-visible,#sp input:focus-visible,#sp summary:focus-visible{outline:3px solid #1c62d6;outline-offset:2px}
 #sp .tabs button{height:44px}#sp .warn{background:#fde8df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
-#sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}#sp .ch .hot{display:inline-block;font-size:26px;line-height:1.25;color:#14202e;background:#ffd83d;border-radius:6px;padding:0 8px;margin:2px 0 4px}#sp .ch .hdot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:4px;background:#ff3b3b!important;box-shadow:0 0 0 3px rgba(255,59,59,.25),0 0 10px #ff3b3b}#sp a.sumgo{display:block;margin-top:10px;height:42px;line-height:42px;text-align:center;border-radius:10px;background:#1c62d6;color:#fff;font-size:15px;font-weight:900;text-decoration:none}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
+#sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}#sp .ch .hot{display:inline-block;font-size:26px;line-height:1.25;color:#14202e;background:#ffd83d;border-radius:6px;padding:0 8px;margin:2px 0 4px}#sp .ch .hdot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:4px;background:#ff3b3b!important;box-shadow:0 0 0 3px rgba(255,59,59,.25),0 0 10px #ff3b3b}#sp a.sumgo{display:block;margin-top:10px;height:42px;line-height:42px;text-align:center;border-radius:10px;background:#1c62d6;color:#fff;font-size:15px;font-weight:900;text-decoration:none}#sp #sp-band-bar.stale{background:#5b6878!important}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
 </style>
 <div class="ch"><i>3</i><span>実測！ゴールドの<br><b class="hot">本当の取引コスト</b></span></div>
-<div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>計測中</div>
+<div id="sp-band-bar" style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" id="sp-band-dot" style="background:#fff"></span><span id="sp-band-txt">計測中</span></div>
 <div class="s">
  <div class="sm info">業者ごとにリアル口座を1分ごとに読み取り、0.1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
  <div class="sm mut" style="margin-top:8px"><span class="ad">広告</span></div>
@@ -62,9 +62,10 @@ function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(func
  sum();
  var m=el("sp-more");m.hidden=true;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";
  var t=new Date(D.updated_at),age=(Date.now()-t)/60000,w="";
- el("sp-upd").textContent=(+D.updated_at.slice(5,7))+"/"+(+D.updated_at.slice(8,10))+" "+D.updated_at.slice(11,16)+" 更新・直近10分の平均・"+SL+"ロット往復";
- if(!r.length)w="今は市場が閉まっているか、計測が止まっています。時間帯ごとの平均は下で見られます。";
- else{if(age>40)w="更新が"+Math.round(age)+"分止まっています。数字は最後に計測した時のものです。";if(off.length)w+=(w?"<br>":"")+"計測できていない業者："+off.map(function(b){return b.name;}).join("、");}
+ el("sp-upd").textContent="最終更新 "+(+D.updated_at.slice(5,7))+"月"+(+D.updated_at.slice(8,10))+"日 "+(+D.updated_at.slice(11,13))+":"+D.updated_at.slice(14,16)+"・直近10分の平均・"+SL+"ロット往復";
+ var stale=!(age<=30),bb=el("sp-band-bar"),bd=el("sp-band-dot");el("sp-band-txt").textContent=stale?"市場休止中、または更新待ち":"計測中";bd.style.animation=stale?"none":"";bd.style.opacity=stale?".5":"";bb.classList.toggle("stale",stale);
+ if(!r.length)w="今は市場が閉まっているか、計測が止まっています。";
+ else{if(age>30)w="数字は最後に計測した時のものです。";if(off.length)w+=(w?"<br>":"")+"計測できていない業者："+off.map(function(b){return b.name;}).join("、");}
  el("sp-warn").innerHTML=w?'<div class="warn">'+w+"</div>":"";
  el("sp-fx").textContent=D.usdjpy?"（1ドル"+D.usdjpy.toFixed(2)+"円で計算）":"";}
 function band(){var r=rank(function(b){return b.band[K];});el("sp-bt").textContent=(K=="event"?"米国の指標発表の前後15分・":"")+"日本時間 "+D.bands[K];

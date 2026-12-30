@@ -63,7 +63,7 @@ function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(func
  var m=el("sp-more");m.hidden=true;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";
  var t=new Date(D.updated_at),age=(Date.now()-t)/60000,w="";
  el("sp-upd").textContent="最終更新 "+(+D.updated_at.slice(5,7))+"月"+(+D.updated_at.slice(8,10))+"日 "+(+D.updated_at.slice(11,13))+":"+D.updated_at.slice(14,16)+"・直近10分の平均・"+SL+"ロット往復";
- var stale=!(age<=30),bb=el("sp-band-bar"),bd=el("sp-band-dot");el("sp-band-txt").textContent=stale?"市場休止中、または更新待ち":"計測中";bd.style.animation=stale?"none":"";bd.style.opacity=stale?".5":"";bb.classList.toggle("stale",stale);
+ var stale=!(age<=30)||!r.length,bb=el("sp-band-bar"),bd=el("sp-band-dot");el("sp-band-txt").textContent=stale?"市場休止中、または更新待ち":"計測中";bd.style.animation=stale?"none":"";bd.style.opacity=stale?".5":"";bb.classList.toggle("stale",stale);
  if(!r.length)w="今は市場が閉まっているか、計測が止まっています。";
  else{if(age>30)w="数字は最後に計測した時のものです。";if(off.length)w+=(w?"<br>":"")+"計測できていない業者："+off.map(function(b){return b.name;}).join("、");}
  el("sp-warn").innerHTML=w?'<div class="warn">'+w+"</div>":"";

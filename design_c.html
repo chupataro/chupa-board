@@ -95,11 +95,11 @@ function e(i){return document.getElementById(i);}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ago(m){return m<1?"たった今":m<60?Math.floor(m)+"分前":Math.floor(m/60)+"時間"+(Math.floor(m%60)?Math.floor(m%60)+"分":"")+"前";}
 function draw(){var now=Date.now(),it=(H.items||[]).filter(function(x){var t=new Date(x.time);return !isNaN(t)&&(now-t)/3600000<=MAXH;});
- var age=(now-new Date(H.updated_at))/60000,stale=!(age<=10);
+ var age=(now-new Date(H.updated_at))/60000,stale=!(age<=15);
  e("hl-state").textContent=stale?"更新待ち":"1分ごとにチェック中";e("hl-dot").style.animation=stale?"none":"";e("hl-bar").classList.toggle("stale",stale);
  if(!it.length){e("hl-list").innerHTML='<div class="sm mut" style="padding:10px 0">ここ'+MAXH+'時間、ゴールドに関係する大きなニュースはありません。</div>';e("hl-more").hidden=true;return;}
- e("hl-list").innerHTML=it.map(function(x,k){if(k>=SHOW&&!OPEN)return"";var m=(now-new Date(x.time))/60000,c=LB[x.label]||"#4a5869",u=/^https:\/\/(x|twitter)\.com\//.test(x.url||"")?x.url:"";
-  return'<div class="hl"><div class="hlt"><span class="tm">'+ago(m)+'</span><span class="lb" style="background:'+c+'">'+esc(x.label)+'</span><span class="src">'+esc(x.name||("@"+x.account))+'</span>'+(m<15?'<span class="nw">NEW</span>':'')+'</div><div class="hlb">'+esc(x.ja)+'</div>'+(u?'<a class="hla" href="'+esc(u)+'" target="_blank" rel="noopener">元の投稿を見る ›</a>':'')+'</div>';}).join("");
+ e("hl-list").innerHTML=it.map(function(x,k){if(k>=SHOW&&!OPEN)return"";var m=(now-new Date(x.time))/60000,c=LB[x.label]||"#4a5869",isx=/^https:\/\/(x|twitter)\.com\//.test(x.url||""),u=(isx||/^https:\/\/(www\.)?(federalreserve\.gov|bls\.gov|bea\.gov)\//.test(x.url||""))?x.url:"";
+  return'<div class="hl"><div class="hlt"><span class="tm">'+ago(m)+'</span><span class="lb" style="background:'+c+'">'+esc(x.label)+'</span><span class="src">'+esc(x.name||("@"+x.account))+'</span>'+(m<15?'<span class="nw">NEW</span>':'')+'</div><div class="hlb">'+esc(x.ja)+'</div>'+(u?'<a class="hla" href="'+esc(u)+'" target="_blank" rel="noopener">'+(isx?"元の投稿を見る ›":"発表ページを見る ›")+'</a>':'')+'</div>';}).join("");
  var b=e("hl-more");b.hidden=it.length<=SHOW;b.textContent=OPEN?"閉じる ▲":"もっと見る（あと"+(it.length-SHOW)+"件）▼";}
 function get(){fetch(URL_H+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){H=j;draw();}).catch(function(){if(!H){e("hl-list").innerHTML='<div class="sm mut" style="padding:10px 0">ただいま準備中です。</div>';e("hl-state").textContent="準備中";e("hl-dot").style.animation="none";e("hl-bar").classList.add("stale");}});}
 e("hl-more").addEventListener("click",function(){OPEN=!OPEN;draw();});

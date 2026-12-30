@@ -30,10 +30,10 @@
 #sp .tabs button{height:44px}#sp .warn{background:#fde8df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
 #sp .dif{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:900;color:#c2410c!important}#sp .sum{margin-top:12px;border-radius:12px;padding:12px 14px;background:#eef4ff;border:1px solid #c9dafc;font-size:14px;line-height:1.6}#sp .sum b{font-size:20px}#sp .row:not(.top) .cost a.go{height:30px;line-height:28px;font-size:12px;border-color:#c9d1db;color:#4a5869}#sp .row.top .cost a.go{background:#1c62d6;color:#fff}#sp .ch .hot{display:inline-block;font-size:26px;line-height:1.25;color:#14202e;background:#ffd83d;border-radius:6px;padding:0 8px;margin:2px 0 4px}#sp .ch .hdot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:4px;background:#ff3b3b!important;box-shadow:0 0 0 3px rgba(255,59,59,.25),0 0 10px #ff3b3b}#sp a.sumgo{display:block;margin-top:10px;height:42px;line-height:42px;text-align:center;border-radius:10px;background:#1c62d6;color:#fff;font-size:15px;font-weight:900;text-decoration:none}@media (prefers-reduced-motion:reduce){#sp .dot{animation:none}#sp .bar div{transition:none}}
 </style>
-<div class="ch"><i>3</i><span>実測！ゴールドの<br><span class="dot hdot"></span><b class="hot">本当の取引コスト</b></span></div>
-<div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>10分ごとに自動更新・実際の口座で計測</div>
+<div class="ch"><i>3</i><span>実測！ゴールドの<br><b class="hot">本当の取引コスト</b></span></div>
+<div style="background:#d11f1f;color:#fff;font-size:13px;font-weight:900;padding:6px 20px;display:flex;align-items:center;gap:8px"><span class="dot" style="background:#fff"></span>計測中</div>
 <div class="s">
- <div class="sm info">業者ごとにリアル口座を1分ごとに読み取り、1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
+ <div class="sm info">業者ごとにリアル口座を1分ごとに読み取り、0.1ロットを往復した時の実質コスト（スプレッド＋往復手数料）を計算。<span id="sp-fx"></span></div>
  <div class="sm mut" style="margin-top:8px"><span class="ad">広告</span></div>
  <div class="live"><span id="sp-upd">読み込み中…</span></div>
  <div id="sp-warn"></div><div id="sp-list"></div><button id="sp-more" class="btn" hidden></button><div id="sp-sum"></div>
@@ -43,13 +43,13 @@
  <div class="sm mut" id="sp-bt" style="margin-top:8px"></div>
  <table><thead><tr><th>順位</th><th>業者・口座</th><th class="r">平均コスト</th></tr></thead><tbody id="sp-band"></tbody></table></div></details>
 <details><summary>1か月のコストを計算する</summary><div style="padding-bottom:14px"><div class="sm mut">自分の取引だと、月にいくらかかるか。直近24時間の平均で計算します。</div>
- <div class="calc"><div><label for="sp-lot">1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" min="0" step="0.01" value="1"></div><div><label for="sp-n">1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" min="0" value="60"></div></div>
+ <div class="calc"><div><label for="sp-lot">1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" min="0" step="0.01" value="0.1"></div><div><label for="sp-n">1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" min="0" value="20"></div></div>
  <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details>
 <details><summary>計測のしかた</summary><div class="sm" style="padding-bottom:14px">1ロット＝100オンス。スプレッドは直近10分の平均、手数料は各社の公表値です。スワップと約定のずれは含みません。値は計測した口座のもので、実際の取引では変わることがあります。早朝や市場が開いた直後、指標発表のときは、一時的にコストが大きく広がることがあります。</div></details></div>
 <div class="gap"></div>
 <script>(function(){
 var LINK={XM:"https://clicks.affstrack.com/c?c=344179&amp;l=ja&amp;p=1",Exness:"https://one.toexness.com/a/z03ogoph5v",HFM:"https://www.hfm.com/sv/jp/?refid=30491656",XS:"https://my.xs.com/ja/links/go/4755",Vantage:"https://www.vantagetradings.com/open-live-account/?affid=NzE0MTEwNg=="};
-var D=null,MORE=true,K="tokyo",URL_="https://raw.githubusercontent.com/chupataro/chupa-board/data/spread.json";
+var SL=0.1,D=null,MORE=true,K="tokyo",URL_="https://raw.githubusercontent.com/chupataro/chupa-board/data/spread.json";
 function el(i){return document.getElementById(i);}
 function cost(b,sp){return sp*D.lot_oz+b.cm;}
 function yen(d){return D.usdjpy?Math.round(d*D.usdjpy).toLocaleString()+"円":"—";}
@@ -58,11 +58,11 @@ function nm(b){return b.name+" <span class='mut' style='font-size:12px'>"+b.acct
 function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(function(b){return b.now==null;});
  var mx=r.length?r[r.length-1].c:1;
  el("sp-list").innerHTML=r.map(function(x,i){if(i>=3&&!MORE)return"";var col=i==0?"#1c62d6":i<3?"#5b9bff":"#9aa6b5";
-  return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz).toFixed(1)+'＋手数料 '+(x.b.cm?'$'+x.b.cm:'なし')+'</span></div><div class="cost"><b>$'+x.c.toFixed(1)+'</b><span>約'+yen(x.c)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
+  return'<div class="row'+(i==0?" top":"")+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+(i==0?'<span class="badge">いちばん安い</span>':'')+'<b>'+x.b.name+'</b><span>'+x.b.acct+'<br>スプレッド $'+(x.sp*D.lot_oz*SL).toFixed(2)+'＋手数料 '+(x.b.cm?'$'+(x.b.cm*SL).toFixed(2):'なし')+'</span></div><div class="cost"><b>$'+(x.c*SL).toFixed(2)+'</b><span>約'+yen(x.c*SL)+'</span>'+(LINK[x.b.id]?'<a class="go" href="'+LINK[x.b.id]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">口座開設 ›</a>':'')+'</div><div class="bar"><div style="width:'+Math.round(x.c/mx*100)+'%;background:'+col+'"></div></div></div>';}).join("");
  sum();
  var m=el("sp-more");m.hidden=true;m.textContent=MORE?"上位3社だけにする ▲":"残り"+(r.length-3)+"社を見る ▼";
  var t=new Date(D.updated_at),age=(Date.now()-t)/60000,w="";
- el("sp-upd").textContent=(+D.updated_at.slice(5,7))+"/"+(+D.updated_at.slice(8,10))+" "+D.updated_at.slice(11,16)+" 更新・直近10分の平均・1ロット往復";
+ el("sp-upd").textContent=(+D.updated_at.slice(5,7))+"/"+(+D.updated_at.slice(8,10))+" "+D.updated_at.slice(11,16)+" 更新・直近10分の平均・"+SL+"ロット往復";
  if(!r.length)w="今は市場が閉まっているか、計測が止まっています。時間帯ごとの平均は下で見られます。";
  else{if(age>40)w="更新が"+Math.round(age)+"分止まっています。数字は最後に計測した時のものです。";if(off.length)w+=(w?"<br>":"")+"計測できていない業者："+off.map(function(b){return b.name;}).join("、");}
  el("sp-warn").innerHTML=w?'<div class="warn">'+w+"</div>":"";

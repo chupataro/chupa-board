@@ -1,0 +1,11 @@
+{"note":"ボーナス見張りの対象ページ（日本語の公式ページ）。画像に条件が書かれているページは、画面の画像をAIが読む。",
+"pages":[
+ {"id":"XM","url":"https://www.xmtrading.com/jp/promotions","how":"text"},
+ {"id":"Vantage","url":"https://www.vantagetradings.com/promotions/deposit-bonus/","how":"text+image"},
+ {"id":"HFM","url":"https://www.hfm.com/int/jp/promotions/bonus-offerings","how":"text"},
+ {"id":"HFM","url":"https://www.hfm.com/int/jp/promotions/loyalty-program","how":"text"},
+ {"id":"XS","url":"https://www.xs.com/jp/promotions/bonuses/welcome-bonus/","how":"text"},
+ {"id":"XS","url":"https://www.xs.com/jp/promotions/bonuses/xs-deposit-bonus/","how":"text"},
+ {"id":"FXGT","url":"https://fxgt.com/ja/no-deposit-bonus/","how":"text"},
+ {"id":"FXGT","url":"https://fxgt.com/ja/bonus-program/","how":"text"}
+]}

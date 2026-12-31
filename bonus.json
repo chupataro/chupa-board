@@ -120,7 +120,7 @@
     {
      "acct": "Standard口座など",
      "type": "入金",
-     "text": "Welcomeボーナス：入金額の100%＋追加20%（本人確認の完了が必要）"
+     "text": "Welcomeボーナス：入金額の100%＋所定期間内の入金で追加20%（上限400ドル）。本人確認の完了が必要"
     },
     {
      "acct": "Standard口座など",
@@ -133,8 +133,8 @@
     "deposit_bonus": 65000,
     "open_bonus": 16250,
     "acct": "Standard口座",
-    "cond": "入金額の100%＋20%（上限は確認中）",
-    "unconfirmed": true
+    "cond": "入金額の100%＋所定期間内の入金で追加20%（上限400ドル）",
+    "unconfirmed": false
    }
   },
   {

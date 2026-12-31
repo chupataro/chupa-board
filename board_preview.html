@@ -50,14 +50,14 @@
 <div class="gap"></div>
 <script>(function(){
 var LINK={XM:"https://clicks.affstrack.com/c?c=344179&amp;l=ja&amp;p=1",Exness:"https://one.toexness.com/a/z03ogoph5v",HFM:"https://www.hfm.com/sv/jp/?refid=30491656",XS:"https://my.xs.com/ja/links/go/4755",Vantage:"https://www.vantagetradings.com/open-live-account/?affid=NzE0MTEwNg=="};
-var ACC="low",REAL=null,BON={low:{XM:["口座開設"],Vantage:["口座開設","入金","取引"]},bonus:{XM:["口座開設","入金","取引"],Vantage:["口座開設","入金","取引"],HFM:["入金"],XS:["入金"]}};
+var ACC="low",REAL=null,BON={low:{XM:["口座開設"],Vantage:["口座開設","入金","取引"]},bonus:{XM:["口座開設","入金","取引"],Vantage:["口座開設","入金","取引"],HFM:["入金"],XS:["入金"],FXGT:["入金","取引"]}};
 var SL=0.1,D=null,MORE=true,K="tokyo",URL_="https://raw.githubusercontent.com/chupataro/chupa-board/data/spread.json";
 function el(i){return document.getElementById(i);}
 function cost(b,sp){return sp*D.lot_oz+b.cm;}
 function yen(d){return D.usdjpy?Math.round(d*D.usdjpy).toLocaleString()+"円":"—";}
 function rank(get){return D.brokers.filter(function(b){return get(b)!=null;}).map(function(b){return{b:b,sp:get(b),c:cost(b,get(b))};}).sort(function(x,y){return x.c-y.c;});}
 function bon(b){var a=(BON[ACC]||{})[b.id]||[];return '<span class="bns">'+(a.length?a.map(function(t){return '<span class="bc">'+t+'ボーナス</span>';}).join(''):'<span class="bc no">ボーナスなし</span>')+'</span>';}
-function dummy(R){var B=[["XM","XM","スタンダード口座",0.30],["Vantage","Vantage","スタンダードSTP口座",0.27],["HFM","HFM","トップアップボーナス口座",0.36],["XS","XS","初回入金ボーナス1万円口座",0.25]];return{lot_oz:R.lot_oz,usdjpy:R.usdjpy,updated_at:R.updated_at,bands:R.bands,dummy:1,brokers:B.map(function(x){return{id:x[0],name:x[1],acct:x[2],cm:0,now:x[3],avg24:x[3]*1.03,max24:x[3]*2,band:{tokyo:x[3]*1.1,london:x[3],ny:x[3]*0.97,event:x[3]*1.8}};})};}
+function dummy(R){var B=[["XM","XM","スタンダード口座",0.30],["Vantage","Vantage","スタンダードSTP口座",0.27],["HFM","HFM","トップアップボーナス口座",0.36],["XS","XS","初回入金ボーナス1万円口座",0.25],["FXGT","FXGT","スタンダード口座",0.33]];return{lot_oz:R.lot_oz,usdjpy:R.usdjpy,updated_at:R.updated_at,bands:R.bands,dummy:1,brokers:B.map(function(x){return{id:x[0],name:x[1],acct:x[2],cm:0,now:x[3],avg24:x[3]*1.03,max24:x[3]*2,band:{tokyo:x[3]*1.1,london:x[3],ny:x[3]*0.97,event:x[3]*1.8}};})};}
 function nm(b){return b.name+" <span class='mut' style='font-size:12px'>"+b.acct+"</span>";}
 function list(){var r=rank(function(b){return b.now;}),off=D.brokers.filter(function(b){return b.now==null;});
  var mx=r.length?r[r.length-1].c:1;
@@ -79,7 +79,7 @@ function month(){var l=+el("sp-lot").value,n=+el("sp-n").value,r=rank(function(b
  else{var lo=r[0].c*l*n;h=r.map(function(x,i){var c=x.c*l*n;var u=LINK[x.b.id];return"<tr><td>"+nm(x.b)+(u?"<br><a class='go mgo' href='"+u+"' target='_blank' rel='noopener nofollow sponsored' aria-label='"+x.b.name+"の口座開設ページを開く（広告）'>口座開設 ›</a>":"")+"</td><td class='r'><b>"+yen(c)+"</b></td></tr>";}).join("");}
  el("sp-month").innerHTML=h;}
 function sum(){var l=+el("sp-lot").value,n=+el("sp-n").value,useAvg=D.brokers.some(function(b){return b.avg24!=null;}),r=rank(function(b){return useAvg?b.avg24:b.now;}),h="";if(r.length&&l>0&&n>0){var x=r[0],c=x.c*l*n,u=LINK[x.b.id];h='<div class="sum">'+l+"ロット×月"+n+"回の取引なら、いちばん安い"+x.b.name+"（"+x.b.acct+"）で<br>1か月のコストは <b>約"+(D.usdjpy?yen(c):"$"+c.toFixed(0))+"</b>"+(u?'<a class="go sumgo" href="'+u+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+x.b.name+'の口座開設ページを開く（広告）">'+x.b.name+"の口座開設 ›</a>":"")+'<div class="mut" style="font-size:12px;margin-top:4px">'+(useAvg?"直近24時間の平均で計算。":"今のスプレッドで計算。")+"ロット数と回数は下の「1か月のコストを計算する」で変えられます。</div></div>";}el("sp-sum").innerHTML=h;}
-function draw(){if(!REAL)return;D=ACC=="bonus"?dummy(REAL):REAL;el("sp-dummy").innerHTML=ACC=="bonus"?'<div class="warn" style="background:#5b2a86;color:#fff">見本です：ボーナス口座の数字はダミー（計測の準備中）です。</div>':'';el("sp-nob").innerHTML=ACC=="bonus"?'<div class="sm mut" style="margin-top:10px">Exness（エクスネス）<span class="bc no">ボーナスなし</span><br>ボーナスのある口座がないため、このランキングには入りません。</div>':'';list();band();month();}
+function draw(){if(!REAL)return;D=ACC=="bonus"?dummy(REAL):REAL;el("sp-dummy").innerHTML=ACC=="bonus"?'<div class="warn" style="background:#5b2a86;color:#fff">見本です：ボーナス口座の数字はダミー（計測の準備中）です。</div>':'';el("sp-nob").innerHTML="";list();band();month();}
 function get(){fetch(URL_+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){REAL=j;draw();}).catch(function(){if(!D)el("sp-upd").textContent="データを読み込めませんでした。少し後で開き直してください。";});}
 Array.prototype.forEach.call(el("sp-tabs").children,function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(el("sp-tabs").children,function(o){o.className="";});b.className="on";K=b.getAttribute("data-k");if(D)band();});});
 ["sp-lot","sp-n"].forEach(function(i){el(i).addEventListener("input",function(){if(D){month();sum();}});});

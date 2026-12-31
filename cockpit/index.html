@@ -181,7 +181,7 @@ get();setInterval(get,60000);setInterval(function(){if(H)draw();},30000);
 function tags(){return{alert:el("nt-alert").checked?"1":"0",result:el("nt-result").checked?"1":"0",news:el("nt-news").checked?"1":"0"};}
 function ios(){return/iPhone|iPad|iPod/.test(navigator.userAgent)}function standalone(){return window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}
 function st(t){el("nt-st").textContent=t}
-OneSignalDeferred.push(async function(OS){try{await OS.init({appId:"5f3f3a5c-8389-4aa1-839f-1ed4f3664ce4",safari_web_id:"web.onesignal.auto.1f7edc6b-077e-4a04-b244-6d0a0c671761",serviceWorkerPath:"chupa-board/cockpit/sw.js",serviceWorkerParam:{scope:"/chupa-board/cockpit/"},notifyButton:{enable:false}});
+OneSignalDeferred.push(async function(OS){try{await OS.init({appId:"5f3f3a5c-8389-4aa1-839f-1ed4f3664ce4",safari_web_id:"web.onesignal.auto.1f7edc6b-077e-4a04-b244-6d0a0c671761",serviceWorkerPath:"chupa-board/cockpit/sw.js",serviceWorkerParam:{scope:"/chupa-board/cockpit/"},notifyButton:{enable:false},welcomeNotification:{title:"GOLD COCKPIT",message:"通知の登録が完了しました。大事な動きがあったらお知らせします。"}});
  var on=function(){return OS.Notifications.permission&&OS.User.PushSubscription.optedIn};
  var show=function(){if(on()){st("通知はONです。選んだ種類だけ届きます。");el("nt-btn").textContent="選んだ内容を保存";}else{st("");el("nt-btn").textContent="通知をONにする";}};show();
  el("nt-btn").addEventListener("click",async function(){if(ios()&&!standalone()){st("iPhoneでは、ホーム画面に追加したアイコンから開いてからONにしてください。");return;}

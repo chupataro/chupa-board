@@ -1,0 +1,27 @@
+name: flows
+on:
+  schedule:
+    - cron: "40 20 * * 3,5"
+    - cron: "10 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/flows.py", ".github/workflows/flows.yml"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: mkdir out && python3 scripts/flows.py out/flows.json
+      - name: publish to flows branch
+        run: |
+          cd out
+          git init -q -b flows
+          git config user.name "gold-cockpit-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add flows.json
+          git commit -qm "flows $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" flows

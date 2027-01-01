@@ -5,6 +5,62 @@ import json, sys, os, urllib.request, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 JST = dt.timezone(dt.timedelta(hours=9))
 
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+def get(url, timeout=45, tries=2):
+    last = None
+    for _ in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8-sig")
+        except Exception as e:
+            last = e
+    raise last
+
+def treasury_10y():
+    """US Treasury daily par yield curve, 10 Yr column. Returns [(date, value)] oldest first."""
+    y = dt.date.today().year
+    rows = []
+    for yr in (y - 1, y):
+        try:
+            txt = get("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                      "daily-treasury-rates.csv/%d/all?type=daily_treasury_yield_curve&field_tdr_date_value=%d&page&_format=csv" % (yr, yr))
+        except Exception as e:
+            print("treasury", yr, e); continue
+        lines = txt.strip().splitlines()
+        head = [h.strip('"') for h in lines[0].split(",")]
+        i = head.index("10 Yr")
+        for line in lines[1:]:
+            p = [c.strip('"') for c in line.split(",")]
+            try:
+                m, d, yy = p[0].split("/")
+                rows.append(("%s-%s-%s" % (yy, m, d), float(p[i])))
+            except (ValueError, IndexError):
+                pass
+    if not rows:
+        raise RuntimeError("no treasury data")
+    return sorted(rows)
+
+def bls_core_cpi():
+    """BLS public API v1 (no key): core CPI, seasonally adjusted. Returns [(YYYY-MM-01, value)] oldest first."""
+    j = json.loads(get("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0L1E"))
+    rows = []
+    for d in j["Results"]["series"][0]["data"]:
+        if d["period"].startswith("M") and d["period"] != "M13":
+            rows.append(("%s-%s-01" % (d["year"], d["period"][1:]), float(d["value"])))
+    if len(rows) < 4:
+        raise RuntimeError("no bls data")
+    return sorted(rows)
+
+def first_ok(*fns):
+    last = None
+    for fn in fns:
+        try:
+            return fn()
+        except Exception as e:
+            print("source failed:", getattr(fn, "__name__", fn), e); last = e
+    raise last
+
 def fred(sid):
     """Return [(date, value)] from FRED's public CSV. OUTLOOK_FAKE_DIR lets tests use local files."""
     fake = os.environ.get("OUTLOOK_FAKE_DIR")
@@ -12,8 +68,7 @@ def fred(sid):
         txt = open(os.path.join(fake, sid + ".csv"), encoding="utf-8").read()
     else:
         url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + sid
-        req = urllib.request.Request(url, headers={"User-Agent": "gold-cockpit"})
-        txt = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+        txt = get(url, 45)
     out = []
     for line in txt.strip().splitlines()[1:]:
         p = line.split(",")
@@ -33,7 +88,7 @@ def safe(fn):
         return {"on": None, "value": "取得できませんでした", "date": ""}
 
 def s_cpi():
-    s = fred("CPILFESL")
+    s = first_ok(bls_core_cpi, lambda: fred("CPILFESL"))
     mom = [(s[i][0], (s[i][1] / s[i - 1][1] - 1) * 100) for i in range(len(s) - 3, len(s))]
     vals = [round(v, 1) for _, v in mom]
     return {"on": all(v <= 0.2 for v in vals),
@@ -41,7 +96,7 @@ def s_cpi():
             "date": mom[-1][0][:7]}
 
 def s_10y():
-    s = fred("DGS10")
+    s = first_ok(treasury_10y, lambda: fred("DGS10"))
     last5 = [v for _, v in s[-5:]]
     avg = sum(last5) / len(last5)
     return {"on": s[-1][1] < 5.0 and avg < 5.0,
@@ -79,7 +134,7 @@ def main():
            "as_of": man["as_of"], "view": man["view"], "view_note": man["view_note"],
            "fomc": man["fomc"], "signals": sig,
            "lit": sum(1 for x in sig if x["on"]), "total": len(sig),
-           "source": "FRED（CPILFESL・DGS10・DTWEXBGS）、CFTC、FRB"}
+           "source": "米労働統計局（CPI）、米財務省（10年金利）、FRED（ドルの強さ）、CFTC、FRB"}
     json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(out["lit"], "/", out["total"], [(x["key"], x["on"]) for x in sig])
 

@@ -109,6 +109,30 @@ el("ol-wait").style.display="none";el("ol-body").style.display="block"}).catch(f
  <div class="calc"><div><label for="sp-lot">1回のロット数</label><input id="sp-lot" type="number" inputmode="decimal" min="0" step="0.01" value="0.1"></div><div><label for="sp-n">1か月の取引回数</label><input id="sp-n" type="number" inputmode="numeric" min="0" value="20"></div></div>
  <table><thead><tr><th>業者・口座</th><th class="r">1か月のコスト</th></tr></thead><tbody id="sp-month"></tbody></table></div></details>
 <details><summary>計測のしかた</summary><div class="sm" style="padding-bottom:14px">1ロット＝100オンス。スプレッドは直近10分の平均、手数料は各社の公表値です。スワップと約定のずれは含みません。値は計測した口座のもので、実際の取引では変わることがあります。早朝や市場が開いた直後、指標発表のときは、一時的にコストが大きく広がることがあります。</div></details></div>
+<div class="tc" id="tc"><div class="tc-h"><b>開催中のトレード大会</b><span>毎日チェック</span></div>
+<div class="tc-ex">各社のリアル口座の大会です。成績上位に入ると賞金がもらえます。条件が細かいので、参加前に必ず公式ページの規約を確認してください。</div>
+<div id="tc-list"><div class="tc-wait">確認中です</div></div><div class="tc-note" id="tc-note"></div></div>
+<script>(function(){var U="https://raw.githubusercontent.com/chupataro/chupa-board/main/contests.json";
+var LINK={XM:"https://clicks.affstrack.com/c?c=344179&l=ja&p=1",HFM:"https://www.hfm.com/sv/jp/?refid=30491656",XS:"https://my.xs.com/ja/links/go/4755",Vantage:"https://www.vantagetradings.com/open-live-account/?affid=NzE0MTEwNg==",FXGT:"https://fxgt.link/register?refid=3294"};
+function el(i){return document.getElementById(i)}function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var FJ=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit",hour12:false});
+function pt(d){var o={};FJ.formatToParts(d).forEach(function(x){o[x.type]=x.value});return o}
+function md(d){var o=pt(d);return o.month+"/"+o.day}function mdt(d){var o=pt(d);return o.month+"/"+o.day+" "+(+o.hour%24)+":"+o.minute}
+function left(d,now){var h=(d-now)/36e5;return h<48?"あと"+Math.max(1,Math.ceil(h))+"時間":"あと"+Math.ceil(h/24)+"日"}
+fetch(U+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var now=new Date(),h="",n=0;
+j.items.forEach(function(c){var st,sc,per,es,ee,s,e;
+if(c.monthly){s=new Date(now.getFullYear(),now.getMonth(),1);e=new Date(now.getFullYear(),now.getMonth()+1,0,23,59);per="毎月1日〜末日";st="毎月開催";sc="mo"}
+else{es=new Date(c.entry_start);ee=new Date(c.entry_end);s=new Date(c.start);e=new Date(c.end);if(now>e)return;
+per="大会 "+md(s)+"〜"+md(e)+"・登録締切 "+mdt(ee);
+if(now<es){st="まもなく受付";sc="soon"}else if(now<=ee){st="受付中・締切"+left(ee,now);sc="on"}else{st="受付終了・開催中";sc="off"}}
+n++;var rl=(c.rules||[]).map(function(x){return"<li>"+esc(x)+"</li>"}).join("");
+h+='<div class="tc-c '+sc+'"><div class="tc-t"><span class="tc-b">'+esc(c.broker)+'</span><span class="tc-st">'+st+'</span></div>'
++'<div class="tc-n">'+esc(c.name)+'</div><div class="tc-p">'+esc(c.prize)+'<small>'+esc(c.top)+'</small></div>'
++'<div class="tc-kv"><div><span>期間</span>'+per+'</div><div><span>順位</span>'+esc(c.rank)+'</div><div><span>参加</span>'+esc(c.min)+'（'+esc(c.kind)+'）</div></div>'
++'<ul class="tc-r">'+rl+'</ul><div class="tc-btn"><a class="tc-o" href="'+esc(c.url)+'" target="_blank" rel="noopener">公式の詳細を見る</a>'
++(LINK[c.broker]?'<a class="tc-a" href="'+LINK[c.broker]+'" target="_blank" rel="noopener nofollow sponsored" aria-label="'+esc(c.broker)+'の口座開設ページを開く（広告）">口座開設<span class="ad">広告</span></a>':"")+'</div></div>'});
+el("tc-list").innerHTML=n?h:'<div class="tc-wait">いま受付中の大会はありません</div>';
+var p=j.checked_at.split("-");el("tc-note").textContent=(+p[1])+"月"+(+p[2])+"日に確認。"+j.note+"大会への参加は、取引の成績や損失のリスクを伴います。"}).catch(function(){el("tc-list").innerHTML='<div class="tc-wait">確認中です</div>'})})();</script>
 <div class="gap"></div>
 <script>(function(){
 var LINK={XM:"https://clicks.affstrack.com/c?c=344179&amp;l=ja&amp;p=1",Exness:"https://one.toexness.com/a/z03ogoph5v",HFM:"https://www.hfm.com/sv/jp/?refid=30491656",XS:"https://my.xs.com/ja/links/go/4755",Vantage:"https://www.vantagetradings.com/open-live-account/?affid=NzE0MTEwNg==",FXGT:"https://fxgt.link/register?refid=3294"};
@@ -337,4 +361,30 @@ get();setInterval(get,60000);setInterval(function(){if(H)draw();},30000);
 #ol .ol-ex{margin-top:10px;font-size:12.5px;line-height:1.6;color:#b7c6da}
 #ol .mk{display:inline-block;font-size:11px;font-weight:bold;padding:1px 7px;border-radius:999px;background:rgba(124,243,255,.15);color:#7cf3ff;margin-right:6px}
 #ol .ol-note{margin-top:12px;font-size:11.5px;line-height:1.6;color:#8aa0bd}
+
+#tc{margin:18px 12px 0;padding:14px;border-radius:14px;border:1px solid rgba(255,216,61,.35);background:rgba(255,216,61,.05)}
+#tc .tc-h{display:flex;align-items:center;gap:8px}
+#tc .tc-h b{font-size:17px;color:#fff6c8}
+#tc .tc-h span{font-size:11px;font-weight:bold;padding:2px 8px;border-radius:999px;background:rgba(124,243,255,.15);color:#7cf3ff}
+#tc .tc-ex{margin-top:6px;font-size:12.5px;line-height:1.6;color:#b7c6da}
+#tc .tc-wait{font-size:13px;color:#8aa0bd;padding:10px 0}
+#tc .tc-c{margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(124,200,255,.2)}
+#tc .tc-c.on{border-color:rgba(255,216,61,.6)}
+#tc .tc-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tc .tc-b{font-size:12px;font-weight:900;padding:2px 10px;border-radius:6px;background:#ffd83d;color:#1a1200}
+#tc .tc-st{font-size:12px;font-weight:bold;color:#c9d6e6}
+#tc .on .tc-st{color:#ffd83d}
+#tc .off .tc-st,#tc .mo .tc-st{color:#9fb3cc}
+#tc .tc-n{margin-top:8px;font-size:15px;font-weight:bold;line-height:1.5;color:#eef3fb}
+#tc .tc-p{margin-top:4px;font-size:18px;font-weight:900;color:#ffd83d;line-height:1.4}
+#tc .tc-p small{display:block;font-size:12.5px;font-weight:bold;color:#fff6c8}
+#tc .tc-kv{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#d5e0ee}
+#tc .tc-kv span{display:inline-block;min-width:36px;margin-right:6px;color:#8aa0bd;font-weight:bold}
+#tc .tc-r{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:#ffd0da}
+#tc .tc-btn{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+#tc .tc-btn a{flex:1 1 140px;text-align:center;font-size:13px;font-weight:bold;padding:10px 12px;border-radius:10px;text-decoration:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px}
+#tc .tc-o{border:1px solid rgba(124,200,255,.4);color:#bcd3ea}
+#tc .tc-a{background:#00e5ff;color:#001018}
+#tc .tc-a .ad{font-size:10px;padding:0 4px;border:1px solid #001018;border-radius:3px;color:#001018}
+#tc .tc-note{margin-top:10px;font-size:11.5px;line-height:1.6;color:#8aa0bd}
 </style></div></body></html>

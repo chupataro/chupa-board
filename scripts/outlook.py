@@ -47,7 +47,10 @@ def bls_core_cpi():
     rows = []
     for d in j["Results"]["series"][0]["data"]:
         if d["period"].startswith("M") and d["period"] != "M13":
-            rows.append(("%s-%s-01" % (d["year"], d["period"][1:]), float(d["value"])))
+            try:
+                rows.append(("%s-%s-01" % (d["year"], d["period"][1:]), float(d["value"])))
+            except ValueError:
+                pass
     if len(rows) < 4:
         raise RuntimeError("no bls data")
     return sorted(rows)
@@ -87,8 +90,14 @@ def safe(fn):
         print("signal failed:", fn.__name__, e)
         return {"on": None, "value": "取得できませんでした", "date": ""}
 
+def consecutive(a, b):
+    y1, m1 = int(a[:4]), int(a[5:7]); y2, m2 = int(b[:4]), int(b[5:7])
+    return (y2 * 12 + m2) - (y1 * 12 + m1) == 1
+
 def s_cpi():
     s = first_ok(bls_core_cpi, lambda: fred("CPILFESL"))
+    if not all(consecutive(s[i - 1][0], s[i][0]) for i in range(len(s) - 3, len(s))):
+        return {"on": None, "value": "最近の月にデータの抜けがあり判定できません", "date": s[-1][0][:7]}
     mom = [(s[i][0], (s[i][1] / s[i - 1][1] - 1) * 100) for i in range(len(s) - 3, len(s))]
     vals = [round(v, 1) for _, v in mom]
     return {"on": all(v <= 0.2 for v in vals),
@@ -103,13 +112,31 @@ def s_10y():
             "value": "%.2f%%（5日平均 %.2f%%）" % (s[-1][1], avg),
             "date": s[-1][0]}
 
+def ecb_eurusd():
+    txt = get("https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&lastNObservations=120")
+    lines = txt.strip().splitlines()
+    head = lines[0].split(",")
+    it, iv = head.index("TIME_PERIOD"), head.index("OBS_VALUE")
+    rows = []
+    for line in lines[1:]:
+        p = line.split(",")
+        try:
+            rows.append((p[it], float(p[iv])))
+        except (ValueError, IndexError):
+            pass
+    if len(rows) < 70:
+        raise RuntimeError("few ecb rows")
+    return sorted(rows)
+
 def s_usd():
-    s = fred("DTWEXBGS")
+    # Dollar strength judged from the ECB's official EUR/USD rate: EUR/USD above a rising 50-day average = dollar weakening.
+    s = ecb_eurusd()
     v = [x for _, x in s]
     ma50 = sum(v[-50:]) / 50
     ma50_prev = sum(v[-70:-20]) / 50
-    return {"on": v[-1] < ma50 and ma50 < ma50_prev,
-            "value": "%.1f（50日平均 %.1f、平均は%s）" % (v[-1], ma50, "下向き" if ma50 < ma50_prev else "上向き"),
+    weak = v[-1] > ma50 and ma50 > ma50_prev
+    return {"on": weak,
+            "value": "ユーロドル %.4f（50日平均 %.4f、ドルは%s）" % (v[-1], ma50, "弱まる流れ" if ma50 > ma50_prev else "強い流れ"),
             "date": s[-1][0]}
 
 def s_cot(flows):
@@ -134,7 +161,7 @@ def main():
            "as_of": man["as_of"], "view": man["view"], "view_note": man["view_note"],
            "fomc": man["fomc"], "signals": sig,
            "lit": sum(1 for x in sig if x["on"]), "total": len(sig),
-           "source": "米労働統計局（CPI）、米財務省（10年金利）、FRED（ドルの強さ）、CFTC、FRB"}
+           "source": "米労働統計局（CPI）、米財務省（10年金利）、欧州中央銀行（ユーロドル）、CFTC、FRB"}
     json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(out["lit"], "/", out["total"], [(x["key"], x["on"]) for x in sig])
 

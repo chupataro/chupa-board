@@ -12,9 +12,6 @@ MON = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6,
 FEEDS = [
     ("fed_press", "https://www.federalreserve.gov/feeds/press_monetary.xml", "FRB"),
     ("fed_speech", "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml", "FRB"),
-    ("bls_cpi", "https://www.bls.gov/feed/cpi.rss", "米労働統計局"),
-    ("bls_jobs", "https://www.bls.gov/feed/empsit.rss", "米労働統計局"),
-    ("bls_ppi", "https://www.bls.gov/feed/ppi.rss", "米労働統計局"),
     ("bea", "https://apps.bea.gov/rss/rss.xml", "米商務省経済分析局"),
 ]
 
@@ -70,9 +67,55 @@ def items(xml):
         f = {c.tag.split("}")[-1]: (c.text or "").strip() for c in it}
         yield f.get("title", ""), f.get("link", ""), f.get("pubDate") or f.get("date", "")
 
+# BLS blocks RSS from cloud runners, so watch its public API (v1, no key) for a new month instead.
+BLS = [("cpi", "CUSR0000SA0", "https://www.bls.gov/news.release/cpi.nr0.htm", "米国の消費者物価指数（CPI）%sが発表されました。"),
+       ("jobs", "CES0000000001", "https://www.bls.gov/news.release/empsit.nr0.htm", "米国の雇用統計%sが発表されました。"),
+       ("ppi", "WPSFD4", "https://www.bls.gov/news.release/ppi.nr0.htm", "米国の生産者物価指数（PPI）%sが発表されました。")]
+PREV_URL = "https://raw.githubusercontent.com/chupataro/chupa-board/news/official.json"
+
+def bls_window(now):
+    # releases are at 8:30 US Eastern = 12:30 or 13:30 UTC on weekdays; ask only 12:20-15:00 UTC
+    return now.weekday() < 5 and (12 * 60 + 20) <= now.hour * 60 + now.minute <= 15 * 60
+
+def bls_check(now, prev):
+    state = dict(prev.get("bls_state") or {})
+    items = [x for x in prev.get("items", []) if x.get("src") == "bls"]
+    if not (bls_window(now) or os.environ.get("BLS_FORCE")):
+        return state, items, []
+    body = json.dumps({"seriesid": [b[1] for b in BLS]}).encode()
+    req = urllib.request.Request("https://api.bls.gov/publicAPI/v1/timeseries/data/", data=body,
+                                 headers={"User-Agent": UA, "Content-Type": "application/json"})
+    j = json.loads(urllib.request.urlopen(req, timeout=40).read())
+    got = {s["seriesID"]: s["data"] for s in j["Results"]["series"]}
+    for key, sid, url, memo in BLS:
+        rows = [d for d in got.get(sid, []) if d["period"].startswith("M") and d["period"] != "M13" and d["value"] not in ("-", "")]
+        if not rows:
+            continue
+        latest = max("%s-%s" % (d["year"], d["period"][1:]) for d in rows)
+        if state.get(key) and state[key] != latest:
+            items.append({"id": url + "#" + latest, "url": url, "time": now.isoformat(timespec="seconds"),
+                          "label": "公式", "name": "米労働統計局", "ja": memo % ("%d月分" % int(latest[5:])), "src": "bls"})
+        state[key] = latest
+    return state, items, []
+
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     out, errors = [], []
+    prev = {}
+    if not os.environ.get("OFFICIAL_FAKE_DIR"):
+        try:
+            prev = json.loads(urllib.request.urlopen(urllib.request.Request(PREV_URL + "?t=%d" % now.timestamp(), headers={"User-Agent": UA}), timeout=30).read())
+        except Exception as e:
+            print("no previous file:", e)
+    try:
+        bstate, bitems, _ = bls_check(now, prev)
+        for x in bitems:
+            if (now - dt.datetime.fromisoformat(x["time"])).total_seconds() <= KEEP_HOURS * 3600:
+                out.append(x)
+    except Exception as e:
+        bstate = prev.get("bls_state") or {}
+        out += [x for x in prev.get("items", []) if x.get("src") == "bls"]
+        errors.append("bls"); print("bls failed:", e)
     for key, url, name in FEEDS:
         try:
             xml = fetch(key, url)
@@ -97,7 +140,7 @@ def main():
         if x["url"] in seen:
             continue
         seen.add(x["url"]); uniq.append(x)
-    res = {"updated_at": now.isoformat(timespec="seconds"), "items": uniq[:20], "failed": errors}
+    res = {"updated_at": now.isoformat(timespec="seconds"), "items": uniq[:20], "failed": errors, "bls_state": bstate}
     json.dump(res, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(len(uniq), "items; failed:", errors)
 

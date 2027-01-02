@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: fetch
+        env:
+          BLS_FORCE: ${{ github.event_name != 'schedule' && '1' || '' }}
         run: mkdir out && python3 scripts/official_news.py out/official.json
       - name: publish to news branch
         run: |
